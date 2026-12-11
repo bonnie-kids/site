@@ -16,7 +16,13 @@ const { title, description } = Astro.props;
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
-<style>
+<style is:global>
+/* GLOBAL de propósito: o Layout envolve o conteúdo das páginas via <slot />.
+   Sem is:global o Astro escopa o CSS só ao cabeçalho/rodapé e NADA do
+   conteúdo (hero, cartões, ícones SVG, .wrap) recebia as regras — foi isso
+   que deixou os ícones SVG gigantes cobrindo a home. */
+img,svg{max-width:100%}
+img{height:auto}
 :root{
   --rosa:#FF6F91; --amarelo:#FFD24D; --verde:#4DBA7D; --azul:#4AA6E0;
   --laranja:#FF8A5B; --off:#FFF7F2; --marrom:#5A3E2B;
