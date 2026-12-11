@@ -1,53 +1,24 @@
 ---
-// DRAFT — NÃO PUBLICADO. Rascunho preparado em 11/12/2026 para a aba Mercado Livre.
+// Achadinhos — publicado em 11/12/2026 (commit 864141d9).
+// Abas por afiliado, numa ordem fixa (Shopee, Mercado Livre, TikTok Shop,
+// Amazon, Temu); só aparece quem tem produto (aba vazia some).
+// Cada afiliado tem seu pane com nuvem de tags, busca, ordenação e
+// contador próprios. Link do card: Shopee usa link_longo; demais usam
+// link_afiliado (fallback para link_longo/product_link). Botão "Ver na
+// Shopee" / "Ver no Mercado Livre" etc.
+// Selo "Mais vendido": top 3 por vendas DENTRO de cada afiliado.
+// Regra "sem preço" mantida; preço fica só no products.json (dado interno).
 //
-// MOTIVO: a versão atual desta página é 100% Shopee por código, apesar do
-// comentário dizer que as abas "voltam sozinhas" quando um afiliado tiver
-// produto:
-//   const afiliadosComProdutos = products.length > 0 ? ['Shopee'] : [];
-// Só existe o pane-Shopee, o botão diz sempre "Ver na Shopee", o contador
-// diz sempre "achadinhos na Shopee" e o link usado é sempre p.link_longo
-// (campo Shopee). Se os 20 produtos do ML forem só acrescentados ao
-// products.json, a aba do ML NUNCA aparece — eles cairiam misturados no
-// pane da Shopee, com botão "Ver na Shopee".
-//
-// O QUE MUDA NESTE RASCUNHO (comportamento da Shopee preservado):
-// - Afiliados derivados dos produtos, numa ordem fixa (Shopee, Mercado
-//   Livre, TikTok Shop, Amazon, Temu); aba só existe para quem tem produto.
-// - Um pane por afiliado, cada um com sua nuvem de tags (contadores por
-//   afiliado), busca, ordenação e contador próprios.
-// - Link por afiliado: Shopee usa link_longo; demais usam link_afiliado
-//   (com fallback para link_longo/product_link, para não quebrar se o campo
-//   vier com outro nome). Botão "Ver na Shopee" / "Ver no Mercado Livre".
-// - Selo "Mais vendido": top 3 por vendas DENTRO de cada afiliado (antes
-//   era os 3 primeiros do arquivo; na Shopee dá no mesmo, porque BK-00001
-//   a BK-00003 já são os 3 mais vendidos).
-// - Regra "sem preço" e abas vazias ocultas mantidas.
-//
-// DADOS PRONTOS (11/12/2026, aguardando só a aprovação da Eliana):
-// - Os 20 produtos ML com link_afiliado meli.la estão em
-//   mercado-livre/products-ml-20.json — é só juntar ao products.json.
-// - Campo do link ML no products.json: "link_afiliado" (o rascunho já
-//   aceita link_longo como fallback).
-// - Vendas do ML vêm em faixa (+10mil, +5mil...): o JSON guarda o piso e
-//   vendas_aprox=true, e o card mostra "10.000+ vendidos".
-// - Loja: só a cadeira Atentu tem loja conhecida; a linha "Loja:" só
-//   aparece quando o produto tem loja.
-// - Nuvem de tags no celular (pedido da Eliana, 11/12): escondida atrás
-//   do botão "Filtrar por tipo de produto"; no desktop continua aberta.
-//   Depois de escolher uma tag no celular, a nuvem fecha sozinha.
-// - ATENÇÃO — 2 itens com avaliação 4,3 (abaixo do padrão 4,5 da Shopee):
-//   ML-00007 e ML-00008 (travas de geladeira/gaveta). E os 3 tatames EVA
-//   (ML-00010/11/12) são quase-duplicatas entre si (só muda cor/quantidade).
-//   Como o ML é só para popular a aba, fora do fluxo de domingo, pode ficar
-//   — mas vale a Eliana confirmar se mantém os 3 tatames e os 2 de 4,3.
-//
-// COMO APLICAR (não fazer sem a aprovação da Eliana):
-// 1. Conferir os links/fotos dos 20 produtos do ML quando o navegador voltar.
-// 2. Copiar este arquivo por cima de src/pages/achadinhos.astro.
-// 3. Acrescentar os 20 produtos ao src/data/products.json com
-//    afiliado "Mercado Livre" e link_afiliado.
-// 4. npm run build + conferir ao vivo as duas abas antes de publicar.
+// Mercado Livre (20 produtos, 11/12, tag feel55156): vendas vêm em faixa
+// (+10mil, +5mil...); o JSON guarda o piso com vendas_aprox=true e o card
+// mostra "10.000+ vendidos". Loja: só a cadeira Atentu tem loja conhecida;
+// a linha "Loja:" só aparece quando o produto tem loja.
+// Nuvem de tags no celular: escondida atrás do botão "Filtrar por tipo de
+// produto"; no desktop continua aberta; após escolher uma tag no celular,
+// a nuvem fecha sozinha.
+// Atenção: ML-00007 e ML-00008 têm avaliação 4,3 (abaixo do padrão 4,5 da
+// Shopee) e os 3 tatames EVA (ML-00010/11/12) são quase-duplicatas —
+// Eliana aprovou a lista como está para popular a aba.
 import Layout from '../layouts/Layout.astro';
 import products from '../data/products.json';
 
