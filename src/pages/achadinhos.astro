@@ -2,9 +2,25 @@
 import Layout from '../layouts/Layout.astro';
 import products from '../data/products.json';
 
-const afiliados = ['Shopee', 'Mercado Livre', 'TikTok Shop', 'Amazon', 'Temu'];
+// Afiliados futuros: Mercado Livre, TikTok Shop, Amazon, Temu.
+// Só aparece aba de afiliado que já tem produto — eles voltam sozinhos
+// quando tiverem produtos.
+const afiliadosComProdutos = products.length > 0 ? ['Shopee'] : [];
+
+// Nuvem de tags da semana, por tipo de produto (um produto pode ter 2 tags).
+// Quando a semana mudar, atualizar os IDs aqui — os contadores são calculados.
+const TAGS = [
+  { id: 'higiene', rotulo: 'Higiene e fraldas', ids: ['BK-00001', 'BK-00002', 'BK-00007', 'BK-00009', 'BK-00010', 'BK-00011', 'BK-00013', 'BK-00018'] },
+  { id: 'brinquedos', rotulo: 'Brinquedos', ids: ['BK-00004', 'BK-00008', 'BK-00012', 'BK-00016', 'BK-00017', 'BK-00020'] },
+  { id: 'roupinhas', rotulo: 'Roupinhas', ids: ['BK-00006', 'BK-00019', 'BK-00021'] },
+  { id: 'mamae', rotulo: 'Para a mamãe', ids: ['BK-00005', 'BK-00019'] },
+  { id: 'quarto', rotulo: 'Quarto e sono', ids: ['BK-00009', 'BK-00014', 'BK-00015'] },
+  { id: 'passeio', rotulo: 'Passeio', ids: ['BK-00003', 'BK-00012'] },
+];
+const tagsDe = (id: string) => TAGS.filter(t => t.ids.includes(id)).map(t => t.id).join(' ');
+const totalTag = (t: { ids: string[] }) => t.ids.length;
 ---
-<Layout title="Achadinhos — Bonnie Kids" description="Achadinhos da Bonnie Kids para mães e bebês, separados por loja: Shopee, Mercado Livre, TikTok Shop, Amazon e Temu.">
+<Layout title="Achadinhos — Bonnie Kids" description="Achadinhos da Bonnie Kids para mães e bebês na Shopee, com filtro por tipo de produto.">
 <style>
 .tabs{display:flex;gap:4px 22px;flex-wrap:wrap;margin:20px 0 8px;border-bottom:3px solid var(--marrom)}
 .tabs button{font-family:'Baloo 2',cursive;font-weight:800;font-size:1.1rem;padding:10px 4px;border:0;border-bottom:5px solid transparent;background:none;color:var(--marrom);cursor:pointer;margin-bottom:-3px}
@@ -13,7 +29,11 @@ const afiliados = ['Shopee', 'Mercado Livre', 'TikTok Shop', 'Amazon', 'Temu'];
 .tools{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0 12px}
 .tools input,.tools select{font-family:'Nunito',sans-serif;font-size:1rem;padding:11px 14px;border:var(--borda);border-radius:8px;background:#fff;color:var(--marrom)}
 .tools input{flex:1;min-width:200px}
-.shelf{height:12px;background:var(--marrom);border-top:5px solid var(--amarelo);margin:4px 0 24px}
+.nuvem{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 4px}
+.nuvem button{font-family:'Nunito',sans-serif;font-weight:700;font-size:.95rem;padding:7px 14px;border-radius:999px;border:2px solid var(--marrom);background:#fff;color:var(--marrom);cursor:pointer}
+.nuvem button:hover{background:var(--off)}
+.nuvem button.active{background:var(--rosa);border-color:var(--rosa);color:#fff}
+.nuvem button small{font-weight:400;opacity:.85}
 .grid{display:grid;grid-template-columns:1fr;gap:22px}
 @media(min-width:600px){.grid{grid-template-columns:1fr 1fr}}
 @media(min-width:960px){.grid{grid-template-columns:1fr 1fr 1fr}}
@@ -26,23 +46,29 @@ const afiliados = ['Shopee', 'Mercado Livre', 'TikTok Shop', 'Amazon', 'Temu'];
 .pcard .meta{font-size:.92rem;color:#6d4c36;margin:0}
 .pcard .btn{margin-top:auto;text-align:center}
 .badge{display:inline-block;background:var(--amarelo);color:var(--marrom);font-weight:800;font-size:.82rem;padding:3px 10px;border:2px solid var(--marrom);border-radius:6px;align-self:flex-start}
-.em-breve{background:#fff;border:var(--borda);border-radius:12px;padding:24px;box-shadow:6px 6px 0 rgba(90,62,43,.18);text-align:left}
-.em-breve h2{margin-top:0}
 .hidden{display:none}
 </style>
 
 <section>
   <div class="wrap">
     <h1>Achadinhos da Bonnie Kids</h1>
-    <p>Os achadinhos que a gente indica, separados por loja. Escolha uma aba para ver os produtos de cada afiliado — o botão leva direto para a loja.</p>
+    <p>Os achadinhos da semana na Shopee. Toque numa tag para filtrar por tipo de produto, ou busque pelo nome — o botão leva direto para a loja.</p>
 
-    <div class="tabs" role="tablist" aria-label="Afiliados">
-      {afiliados.map((a, i) => (
-        <button class={i === 0 ? 'active' : ''} data-tab={a} role="tab" aria-selected={i === 0 ? 'true' : 'false'}>{a}{a === 'Shopee' ? ` (${products.length})` : ''}</button>
-      ))}
-    </div>
+    {afiliadosComProdutos.length > 1 && (
+      <div class="tabs" role="tablist" aria-label="Afiliados">
+        {afiliadosComProdutos.map((a, i) => (
+          <button class={i === 0 ? 'active' : ''} data-tab={a} role="tab" aria-selected={i === 0 ? 'true' : 'false'}>{a}{a === 'Shopee' ? ` (${products.length})` : ''}</button>
+        ))}
+      </div>
+    )}
 
     <div id="pane-Shopee" class="pane">
+      <div class="nuvem" role="group" aria-label="Filtrar por tipo de produto">
+        <button class="active" data-tag="todos" aria-pressed="true">Todos <small>({products.length})</small></button>
+        {TAGS.map(t => (
+          <button data-tag={t.id} aria-pressed="false">{t.rotulo} <small>({totalTag(t)})</small></button>
+        ))}
+      </div>
       <div class="tools">
         <input id="busca" type="search" placeholder="Buscar achadinho… ex.: fralda, body, brinquedo" aria-label="Buscar achadinho" />
         <select id="ordem" aria-label="Ordenar">
@@ -51,10 +77,9 @@ const afiliados = ['Shopee', 'Mercado Livre', 'TikTok Shop', 'Amazon', 'Temu'];
         </select>
       </div>
       <p id="contador" style="margin:0 0 12px">{products.length} achadinhos na Shopee</p>
-      <div class="shelf" aria-hidden="true"></div>
       <div class="grid" id="grid">
         {products.map((p, i) => (
-          <article class="pcard" data-nome={p.nome.toLowerCase()} data-vendas={p.vendas} data-avaliacao={p.avaliacao}>
+          <article class="pcard" data-nome={p.nome.toLowerCase()} data-vendas={p.vendas} data-avaliacao={p.avaliacao} data-tags={tagsDe(p.id)}>
             <img src={p.image_url} alt={p.nome} loading="lazy" />
             <div class="body">
               <div class="topo">
@@ -70,16 +95,6 @@ const afiliados = ['Shopee', 'Mercado Livre', 'TikTok Shop', 'Amazon', 'Temu'];
         ))}
       </div>
     </div>
-
-    {afiliados.slice(1).map((a) => (
-      <div id={`pane-${a}`} class="pane hidden">
-        <div class="em-breve">
-          <h2>{a} — em breve</h2>
-          <p>Os achadinhos da {a} ainda estão chegando por aqui. Por enquanto, todos os achadinhos da semana estão na aba Shopee. Volte em breve — novos achadinhos entram toda semana.</p>
-          <p><a class="btn btn-rosa" href="#pane-Shopee" data-goto="Shopee">Ver achadinhos da Shopee</a></p>
-        </div>
-      </div>
-    ))}
   </div>
 </section>
 
@@ -101,16 +116,35 @@ const afiliados = ['Shopee', 'Mercado Livre', 'TikTok Shop', 'Amazon', 'Temu'];
   const ordem = document.getElementById('ordem');
   const grid = document.getElementById('grid');
   const contador = document.getElementById('contador');
+  const botoesTag = document.querySelectorAll('[data-tag]');
+  let tagAtiva = 'todos';
+  function rotuloTag() {
+    if (tagAtiva === 'todos') return '';
+    const b = document.querySelector('[data-tag="' + tagAtiva + '"]');
+    return b ? ' · ' + b.textContent.replace(/\s*\(\d+\)\s*$/, '') : '';
+  }
   function filtrar() {
     const q = (busca.value || '').toLowerCase().trim();
     let visiveis = 0;
     grid.querySelectorAll('.pcard').forEach(c => {
-      const ok = !q || c.getAttribute('data-nome').includes(q);
+      const tags = (c.getAttribute('data-tags') || '').split(' ');
+      const okBusca = !q || c.getAttribute('data-nome').includes(q);
+      const okTag = tagAtiva === 'todos' || tags.includes(tagAtiva);
+      const ok = okBusca && okTag;
       c.style.display = ok ? '' : 'none';
       if (ok) visiveis++;
     });
-    contador.textContent = visiveis + (visiveis === 1 ? ' achadinho na Shopee' : ' achadinhos na Shopee');
+    contador.textContent = visiveis + (visiveis === 1 ? ' achadinho na Shopee' : ' achadinhos na Shopee') + rotuloTag();
   }
+  botoesTag.forEach(b => b.addEventListener('click', () => {
+    tagAtiva = b.getAttribute('data-tag');
+    botoesTag.forEach(x => {
+      const on = x === b;
+      x.classList.toggle('active', on);
+      x.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    filtrar();
+  }));
   function ordenar() {
     const key = ordem.value;
     const cards = Array.from(grid.querySelectorAll('.pcard'));
