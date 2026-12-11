@@ -15,49 +15,92 @@ const { title, description } = Astro.props;
 <link rel="icon" type="image/png" href="/icon.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
 <style>
 :root{
   --rosa:#FF6F91; --amarelo:#FFD24D; --verde:#4DBA7D; --azul:#4AA6E0;
   --laranja:#FF8A5B; --off:#FFF7F2; --marrom:#5A3E2B;
+  --borda:2px solid var(--marrom);
 }
 *{box-sizing:border-box}
-body{margin:0;font-family:'Nunito',system-ui,sans-serif;background:var(--off);color:var(--marrom);line-height:1.6}
-h1,h2,h3{font-family:'Baloo 2',cursive;font-weight:800;line-height:1.15;color:var(--marrom)}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:'Nunito',system-ui,sans-serif;background:var(--off);color:var(--marrom);line-height:1.6;font-size:1.05rem}
+h1,h2,h3{font-family:'Baloo 2',cursive;font-weight:800;line-height:1.08;color:var(--marrom)}
+h1{font-size:clamp(2.4rem,7vw,4rem);letter-spacing:-.01em}
+h2{font-size:clamp(1.6rem,4vw,2.1rem);margin:0 0 10px}
+h3{font-size:1.25rem;margin:0}
+p{max-width:62ch}
 a{color:inherit}
-.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
-header.site{position:sticky;top:0;background:#fff;border-bottom:4px solid var(--amarelo);z-index:10}
-header .wrap{display:flex;align-items:center;gap:12px;padding:10px 16px;flex-wrap:wrap}
-header img.logo{height:52px;width:auto}
-nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
-nav a{text-decoration:none;font-weight:700;padding:8px 14px;border-radius:999px}
-nav a:hover{background:var(--off)}
-nav a.cta{background:var(--rosa);color:#fff}
-.hero{background:linear-gradient(180deg,#fff, var(--off));text-align:center;padding:48px 16px 40px}
-.hero h1{font-size:clamp(2rem,6vw,3.2rem);margin:12px 0 8px}
-.hero h1 span{color:var(--rosa)}
-.hero p.lead{font-size:1.15rem;max-width:640px;margin:0 auto 20px}
-.hero img.hero-logo{max-width:280px;width:70%;height:auto}
-.btn{display:inline-block;text-decoration:none;font-weight:800;font-family:'Baloo 2',cursive;font-size:1.05rem;padding:12px 22px;border-radius:999px;margin:4px}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+
+/* Cabeçalho: branco, borda grossa marrom, navegação em texto com sublinhado */
+header.site{position:sticky;top:0;background:#fff;border-bottom:3px solid var(--marrom);z-index:10}
+header .wrap{display:flex;align-items:center;gap:16px;padding:10px 20px;flex-wrap:wrap}
+header img.logo{height:54px;width:auto;display:block}
+nav{margin-left:auto;display:flex;gap:20px;flex-wrap:wrap;align-items:center}
+nav a{text-decoration:none;font-weight:800;font-size:1rem;padding:6px 2px}
+nav a:hover{text-decoration:underline;text-decoration-color:var(--rosa);text-decoration-thickness:3px;text-underline-offset:4px}
+nav a.cta{background:var(--rosa);color:#fff;padding:10px 18px;border:var(--borda);border-radius:8px;box-shadow:3px 3px 0 var(--marrom)}
+nav a.cta:hover{text-decoration:none;background:var(--laranja)}
+
+/* Botões: blocos quadrados com sombra dura, nunca pílula */
+.btn{display:inline-block;text-decoration:none;font-weight:800;font-family:'Baloo 2',cursive;font-size:1.1rem;line-height:1.2;padding:13px 22px;border:var(--borda);border-radius:8px;box-shadow:4px 4px 0 var(--marrom);margin:4px 8px 4px 0;cursor:pointer}
+.btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--marrom)}
 .btn-rosa{background:var(--rosa);color:#fff}
 .btn-azul{background:var(--azul);color:#fff}
-.btn-branco{background:#fff;border:2px solid var(--rosa);color:var(--rosa)}
-section{padding:32px 0}
-.cards{display:grid;grid-template-columns:1fr;gap:16px}
-@media(min-width:640px){.cards{grid-template-columns:1fr 1fr}}
-.card{background:#fff;border-radius:20px;padding:22px;box-shadow:0 4px 16px rgba(90,62,43,.08);border-top:6px solid var(--verde)}
-.card:nth-child(2){border-top-color:var(--azul)}
-.card:nth-child(3){border-top-color:var(--amarelo)}
-.card:nth-child(4){border-top-color:var(--rosa)}
-.social{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-.social a{text-decoration:none;font-weight:800;padding:12px 20px;border-radius:999px;background:#fff;border:2px solid var(--azul);color:var(--azul)}
-.social a:nth-child(2){border-color:var(--rosa);color:var(--rosa)}
-.social a:nth-child(3){border-color:var(--verde);color:#2e8f5e}
-.social a:nth-child(4){border-color:var(--laranja);color:var(--laranja)}
-footer{background:var(--marrom);color:#fff;text-align:center;padding:28px 16px;margin-top:32px}
-footer p{margin:6px 0}
+.btn-branco{background:#fff;color:var(--marrom)}
+
+/* Hero assimétrico: texto à esquerda, logo grande à direita */
+.hero{padding:56px 0 48px;overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:1fr;gap:32px;align-items:center}
+@media(min-width:860px){.hero-grid{grid-template-columns:1.05fr .95fr}}
+.hero h1{margin:0 0 16px}
+.hero h1 .risco{text-decoration:underline;text-decoration-color:var(--amarelo);text-decoration-thickness:8px;text-underline-offset:8px}
+.hero p.lead{font-size:1.2rem;max-width:52ch;margin:0 0 24px}
+.hero-art{position:relative;text-align:center}
+.hero-art img.hero-logo{max-width:340px;width:88%;height:auto;display:inline-block}
+.hero-art .estrela{position:absolute;font-family:'Baloo 2',cursive;font-weight:800;line-height:1;user-select:none}
+.hero-art .e1{color:var(--rosa);font-size:2rem;top:2%;left:6%;transform:rotate(-14deg)}
+.hero-art .e2{color:var(--azul);font-size:1.5rem;bottom:8%;right:4%;transform:rotate(12deg)}
+.hero-art .e3{color:var(--verde);font-size:1.25rem;top:38%;right:0}
+.hero-art .coracao{position:absolute;color:var(--laranja);font-size:1.6rem;bottom:0;left:8%;transform:rotate(-8deg)}
+/* Um único momento orquestrado no carregamento do hero */
+@keyframes subir{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.hero-grid>*{animation:subir .55s ease-out both}
+.hero-grid>*:last-child{animation-delay:.12s}
+@media(prefers-reduced-motion:reduce){.hero-grid>*{animation:none}html{scroll-behavior:auto}}
+
+section{padding:36px 0}
+.bloco{border-left:6px solid var(--verde);padding-left:20px;margin-bottom:40px}
+.bloco.b-azul{border-left-color:var(--azul)}
+.bloco.b-amarelo{border-left-color:var(--amarelo)}
+.bloco.b-rosa{border-left-color:var(--rosa)}
+.bloco p:last-child{margin-bottom:0}
+
+/* O que fazemos: linhas com divisória, cada uma com seu glifo — nada de cards idênticos */
+.fazer{border-top:var(--borda)}
+.fazer article{display:grid;grid-template-columns:44px 1fr;gap:14px;padding:20px 4px;border-bottom:2px dashed #d9c3ae;align-items:start}
+.fazer .glifo{font-family:'Baloo 2',cursive;font-weight:800;font-size:1.7rem;line-height:1;text-align:center}
+.fazer article:nth-child(1) .glifo{color:var(--rosa)}
+.fazer article:nth-child(2) .glifo{color:var(--azul)}
+.fazer article:nth-child(3) .glifo{color:var(--verde)}
+.fazer article:nth-child(4) .glifo{color:var(--laranja)}
+.fazer p{margin:6px 0 0}
+
+/* Redes: nomes grandes com sublinhado colorido, sem pílula */
+.social{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+@media(min-width:640px){.social{flex-direction:row;gap:28px;flex-wrap:wrap}}
+.social a{font-family:'Baloo 2',cursive;font-weight:800;font-size:1.45rem;text-decoration:none;border-bottom:4px solid var(--azul);padding-bottom:2px}
+.social a:nth-child(2){border-bottom-color:var(--rosa)}
+.social a:nth-child(3){border-bottom-color:var(--verde)}
+.social a:nth-child(4){border-bottom-color:var(--laranja)}
+.social a:hover{background:var(--amarelo)}
+
+footer{background:var(--marrom);color:#fff;padding:36px 0 32px;margin-top:40px}
+footer p{margin:8px 0;max-width:70ch}
 footer a{color:var(--amarelo)}
-.stripe{height:10px;background:linear-gradient(90deg,var(--rosa) 0 20%,var(--amarelo) 20% 40%,var(--verde) 40% 60%,var(--azul) 60% 80%,var(--laranja) 80% 100%)}
+footer .rodape-aviso{font-size:.95rem;opacity:.92}
 </style>
 </head>
 <body>
@@ -76,9 +119,8 @@ footer a{color:var(--amarelo)}
   <div class="wrap">
     <p><strong>Bonnie Kids</strong> — Amor que cuida, qualidade que fica.</p>
     <p>Instagram, Threads, Pinterest e Facebook: <a href="https://www.instagram.com/casa_da_bonnie" target="_blank" rel="noopener">@casa_da_bonnie</a></p>
-    <p>#publi · Link de afiliado — posso ganhar uma comissão, sem custo extra para você.</p>
+    <p class="rodape-aviso">#publi · Link de afiliado — posso ganhar uma comissão, sem custo extra para você.</p>
   </div>
 </footer>
-<div class="stripe" aria-hidden="true"></div>
 </body>
 </html>

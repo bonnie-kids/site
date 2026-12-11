@@ -3,41 +3,57 @@ import Layout from '../layouts/Layout.astro';
 ---
 <Layout title="Bonnie Kids — Amor que cuida, qualidade que fica" description="Bonnie Kids nasce para acompanhar cada descoberta, cada sorriso e cada conquista da infância. Achadinhos de mãe e bebê com amor, cuidado e qualidade.">
   <section class="hero">
-    <div class="wrap">
-      <img class="hero-logo" src="/logo.png" alt="Bonnie Kids" />
-      <h1>Amor que cuida,<br /><span>qualidade que fica.</span></h1>
-      <p class="lead">Bonnie Kids nasce para acompanhar cada descoberta, cada sorriso e cada conquista da infância. Produtos com amor, cuidado e qualidade para o que mais importa: o bem-estar dos pequenos.</p>
-      <p>
-        <a class="btn btn-rosa" href="/achadinhos">Ver achadinhos</a>
-        <a class="btn btn-azul" href="https://www.instagram.com/casa_da_bonnie" target="_blank" rel="noopener">Seguir @casa_da_bonnie</a>
-      </p>
+    <div class="wrap hero-grid">
+      <div>
+        <h1>Amor que cuida,<br /><span class="risco">qualidade que fica.</span></h1>
+        <p class="lead">Bonnie Kids nasce para acompanhar cada descoberta, cada sorriso e cada conquista da infância. Produtos com amor, cuidado e qualidade para o que mais importa: o bem-estar dos pequenos.</p>
+        <p>
+          <a class="btn btn-rosa" href="/achadinhos">Ver achadinhos</a>
+          <a class="btn btn-azul" href="https://www.instagram.com/casa_da_bonnie" target="_blank" rel="noopener">Seguir @casa_da_bonnie</a>
+        </p>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <span class="estrela e1">★</span>
+        <span class="estrela e2">★</span>
+        <span class="estrela e3">★</span>
+        <span class="coracao">♥</span>
+        <img class="hero-logo" src="/logo.png" alt="" />
+      </div>
     </div>
   </section>
 
   <section>
     <div class="wrap">
-      <h2>Quem somos</h2>
-      <p>Bonnie Kids nasce para acompanhar cada descoberta, cada sorriso e cada conquista da infância. Produtos com amor, cuidado e qualidade para o que mais importa: o bem-estar dos pequenos.</p>
-      <p>Somos um projeto de indicações para mães e bebês: garimpamos achadinhos, testamos a reputação de cada produto — avaliação, vendas e loja — e reunimos tudo aqui, em um só lugar, para você encontrar com calma e confiança.</p>
-
-      <h2>O que fazemos</h2>
-      <div class="cards">
-        <article class="card"><h3>Garimpamos achadinhos</h3><p>Toda semana, selecionamos produtos para mães e bebês — enxoval, higiene, roupinhas, brinquedos e rotina — entre os mais bem avaliados e vendidos.</p></article>
-        <article class="card"><h3>Centralizamos os links</h3><p>Em vez de procurar link em cada rede, você encontra tudo aqui, separado por loja: Shopee, Mercado Livre, TikTok Shop, Amazon e Temu.</p></article>
-        <article class="card"><h3>Indicamos com carinho</h3><p>Cada achadinho vem com foto real, preço, avaliação e loja — sem parecer anúncio, com a nossa cara: acolhedora, alegre, confiável, segura e divertida.</p></article>
-        <article class="card"><h3>Estamos nas redes</h3><p>Acompanhe os achadinhos no Instagram, Threads, Facebook e Pinterest, sempre pelo @casa_da_bonnie.</p></article>
+      <div class="bloco">
+        <h2>Quem somos</h2>
+        <p>Bonnie Kids nasce para acompanhar cada descoberta, cada sorriso e cada conquista da infância. Produtos com amor, cuidado e qualidade para o que mais importa: o bem-estar dos pequenos.</p>
+        <p>Somos um projeto de indicações para mães e bebês: garimpamos achadinhos, testamos a reputação de cada produto — avaliação, vendas e loja — e reunimos tudo aqui, em um só lugar, para você encontrar com calma e confiança.</p>
       </div>
 
-      <h2>Missão</h2>
-      <p>Acompanhar cada descoberta, cada sorriso e cada conquista da infância, oferecendo produtos com amor, cuidado e qualidade para o bem-estar dos pequenos.</p>
+      <div class="bloco b-azul">
+        <h2>O que fazemos</h2>
+        <div class="fazer">
+          <article><span class="glifo" aria-hidden="true">★</span><div><h3>Garimpamos achadinhos</h3><p>Toda semana, selecionamos produtos para mães e bebês — enxoval, higiene, roupinhas, brinquedos e rotina — entre os mais bem avaliados e vendidos.</p></div></article>
+          <article><span class="glifo" aria-hidden="true">♥</span><div><h3>Centralizamos os links</h3><p>Em vez de procurar link em cada rede, você encontra tudo aqui, separado por loja: Shopee, Mercado Livre, TikTok Shop, Amazon e Temu.</p></div></article>
+          <article><span class="glifo" aria-hidden="true">✦</span><div><h3>Indicamos com carinho</h3><p>Cada achadinho vem com foto real, preço, avaliação e loja — sem parecer anúncio, com a nossa cara: acolhedora, alegre, confiável, segura e divertida.</p></div></article>
+          <article><span class="glifo" aria-hidden="true">●</span><div><h3>Estamos nas redes</h3><p>Acompanhe os achadinhos no Instagram, Threads, Facebook e Pinterest, sempre pelo @casa_da_bonnie.</p></div></article>
+        </div>
+      </div>
 
-      <h2>Objetivo</h2>
-      <p>Ajudar mães e famílias a encontrarem, em um só lugar, produtos bons e confiáveis para o dia a dia com os pequenos — com indicações claras, honestas e fáceis de comprar.</p>
+      <div class="bloco b-amarelo">
+        <h2>Missão</h2>
+        <p>Acompanhar cada descoberta, cada sorriso e cada conquista da infância, oferecendo produtos com amor, cuidado e qualidade para o bem-estar dos pequenos.</p>
+      </div>
+
+      <div class="bloco b-rosa">
+        <h2>Objetivo</h2>
+        <p>Ajudar mães e famílias a encontrarem, em um só lugar, produtos bons e confiáveis para o dia a dia com os pequenos — com indicações claras, honestas e fáceis de comprar.</p>
+      </div>
     </div>
   </section>
 
   <section>
-    <div class="wrap" style="text-align:center">
+    <div class="wrap">
       <h2>Nossas redes sociais</h2>
       <p>Tudo o que postamos vai pelo @casa_da_bonnie.</p>
       <div class="social">
@@ -46,7 +62,7 @@ import Layout from '../layouts/Layout.astro';
         <a href="https://www.facebook.com/casadabonnie" target="_blank" rel="noopener">Facebook</a>
         <a href="https://br.pinterest.com/casa_da_bonnie/" target="_blank" rel="noopener">Pinterest</a>
       </div>
-      <p style="margin-top:20px"><a class="btn btn-branco" href="/achadinhos">Ir para os Achadinhos →</a></p>
+      <p style="margin-top:28px"><a class="btn btn-branco" href="/achadinhos">Ir para os Achadinhos</a></p>
     </div>
   </section>
 </Layout>
