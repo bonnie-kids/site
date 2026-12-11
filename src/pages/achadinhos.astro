@@ -20,11 +20,13 @@ const afiliados = ['Shopee', 'Mercado Livre', 'TikTok Shop', 'Amazon', 'Temu'];
 .pcard{background:#fff;border:var(--borda);border-radius:12px;overflow:hidden;box-shadow:6px 6px 0 rgba(90,62,43,.18);display:flex;flex-direction:column}
 .pcard img{width:100%;aspect-ratio:1/1;object-fit:contain;background:var(--off);border-bottom:var(--borda);display:block;padding:8px}
 .pcard .body{padding:16px 16px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
+.pcard .topo{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pcard .codigo{font-size:.82rem;font-weight:700;color:#6d4c36}
 .pcard h3{margin:0;font-size:1.18rem}
 .pcard .meta{font-size:.92rem;color:#6d4c36;margin:0}
 .pcard .btn{margin-top:auto;text-align:center}
 .badge{display:inline-block;background:var(--amarelo);color:var(--marrom);font-weight:800;font-size:.82rem;padding:3px 10px;border:2px solid var(--marrom);border-radius:6px;align-self:flex-start}
-.em-breve{background:#fff;border:var(--borda);border-radius:12px;padding:32px;box-shadow:6px 6px 0 rgba(90,62,43,.18);text-align:left}
+.em-breve{background:#fff;border:var(--borda);border-radius:12px;padding:24px;box-shadow:6px 6px 0 rgba(90,62,43,.18);text-align:left}
 .em-breve h2{margin-top:0}
 .hidden{display:none}
 </style>
@@ -52,15 +54,17 @@ const afiliados = ['Shopee', 'Mercado Livre', 'TikTok Shop', 'Amazon', 'Temu'];
       <div class="shelf" aria-hidden="true"></div>
       <div class="grid" id="grid">
         {products.map((p, i) => (
-          <article class="pcard" data-nome={p.nome.toLowerCase()} data-vendas={p.vendas} data-preco={p.preco} data-avaliacao={p.avaliacao}>
+          <article class="pcard" data-nome={p.nome.toLowerCase()} data-vendas={p.vendas} data-avaliacao={p.avaliacao}>
             <img src={p.image_url} alt={p.nome} loading="lazy" />
             <div class="body">
-              {i < 3 && <span class="badge">Mais vendido</span>}
+              <div class="topo">
+                {i < 3 ? <span class="badge">Mais vendido</span> : <span></span>}
+                <span class="codigo">{p.id}</span>
+              </div>
               <h3>{p.nome}</h3>
-              <p style="margin:0">Achadinho selecionado pela Bonnie Kids para mães e bebês — confira na Shopee.</p>
-              <p class="meta">★ {p.avaliacao.toFixed(1)} · {p.vendas.toLocaleString('pt-BR')} vendidos · Loja: {p.loja}</p>
+              <p class="meta">★ {p.avaliacao.toFixed(1).replace('.', ',')} ({p.vendas.toLocaleString('pt-BR')} vendidos)</p>
+              <p class="meta">Loja: {p.loja}</p>
               <a class="btn btn-rosa" href={p.link_longo} target="_blank" rel="noopener sponsored">Ver na Shopee</a>
-              <p class="meta" style="margin:0">{p.id}</p>
             </div>
           </article>
         ))}
@@ -110,8 +114,8 @@ const afiliados = ['Shopee', 'Mercado Livre', 'TikTok Shop', 'Amazon', 'Temu'];
   function ordenar() {
     const key = ordem.value;
     const cards = Array.from(grid.querySelectorAll('.pcard'));
-    const val = c => Number(c.getAttribute('data-' + (key === 'avaliacao' ? 'avaliacao' : key.startsWith('preco') ? 'preco' : 'vendas')));
-    cards.sort((a, b) => key === 'preco-menor' ? val(a) - val(b) : val(b) - val(a));
+    const val = c => Number(c.getAttribute('data-' + (key === 'avaliacao' ? 'avaliacao' : 'vendas')));
+    cards.sort((a, b) => val(b) - val(a));
     cards.forEach(c => grid.appendChild(c));
   }
   busca.addEventListener('input', filtrar);

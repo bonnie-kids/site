@@ -51,28 +51,34 @@ nav a.cta:hover{text-decoration:none;background:var(--laranja)}
 .btn-azul{background:var(--azul);color:#fff}
 .btn-branco{background:#fff;color:var(--marrom)}
 
-/* Hero assimétrico: texto à esquerda, logo grande à direita */
+/* Hero assimétrico: texto à esquerda, cartão de seguir à direita */
 .hero{padding:56px 0 48px;overflow:hidden}
-.hero-grid{display:grid;grid-template-columns:1fr;gap:32px;align-items:center}
+.hero-grid{display:grid;grid-template-columns:1fr;gap:32px;align-items:start}
 @media(min-width:860px){.hero-grid{grid-template-columns:1.05fr .95fr}}
 .hero h1{margin:0 0 16px}
 .hero h1 .risco{text-decoration:underline;text-decoration-color:var(--amarelo);text-decoration-thickness:8px;text-underline-offset:8px}
 .hero p.lead{font-size:1.2rem;max-width:52ch;margin:0 0 24px}
-.hero-art{position:relative;text-align:center}
-.hero-art img.hero-logo{max-width:340px;width:88%;height:auto;display:inline-block}
-.hero-art .estrela{position:absolute;font-family:'Baloo 2',cursive;font-weight:800;line-height:1;user-select:none}
-.hero-art .e1{color:var(--rosa);font-size:2rem;top:2%;left:6%;transform:rotate(-14deg)}
-.hero-art .e2{color:var(--azul);font-size:1.5rem;bottom:8%;right:4%;transform:rotate(12deg)}
-.hero-art .e3{color:var(--verde);font-size:1.25rem;top:38%;right:0}
-.hero-art .coracao{position:absolute;color:var(--laranja);font-size:1.6rem;bottom:0;left:8%;transform:rotate(-8deg)}
 /* Um único momento orquestrado no carregamento do hero */
 @keyframes subir{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 .hero-grid>*{animation:subir .55s ease-out both}
 .hero-grid>*:last-child{animation-delay:.12s}
 @media(prefers-reduced-motion:reduce){.hero-grid>*{animation:none}html{scroll-behavior:auto}}
 
+/* Cartão de seguir: um bloco de brinquedo branco, uma linha clicável por rede */
+.seguir-card{background:#fff;border:var(--borda);border-radius:12px;box-shadow:6px 6px 0 rgba(90,62,43,.18);padding:22px 22px 14px}
+.seguir-card h2{font-size:1.5rem;margin:0 0 4px}
+.seguir-card>p{margin:0 0 14px;font-size:.98rem}
+.seguir-item{display:flex;align-items:center;gap:12px;text-decoration:none;min-height:56px;padding:8px 6px;border-top:2px dashed #d9c3ae}
+.seguir-item:first-of-type{border-top:0}
+.seguir-item:hover{background:var(--off)}
+.seguir-icone{flex:none;width:44px;height:44px;border-radius:10px;background:var(--cor,var(--rosa));display:flex;align-items:center;justify-content:center;border:var(--borda)}
+.seguir-icone svg{width:24px;height:24px;display:block}
+.seguir-texto{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+.seguir-texto strong{font-family:'Baloo 2',cursive;font-weight:800;font-size:1.12rem;color:var(--marrom)}
+.seguir-texto span{font-size:.92rem;color:#6d4c36;overflow-wrap:anywhere}
+
 section{padding:36px 0}
-.bloco{border-left:6px solid var(--verde);padding-left:20px;margin-bottom:40px}
+.bloco{border-left:6px solid var(--verde);padding-left:20px;margin-bottom:36px}
 .bloco.b-azul{border-left-color:var(--azul)}
 .bloco.b-amarelo{border-left-color:var(--amarelo)}
 .bloco.b-rosa{border-left-color:var(--rosa)}
@@ -88,14 +94,12 @@ section{padding:36px 0}
 .fazer article:nth-child(4) .glifo{color:var(--laranja)}
 .fazer p{margin:6px 0 0}
 
-/* Redes: nomes grandes com sublinhado colorido, sem pílula */
-.social{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
-@media(min-width:640px){.social{flex-direction:row;gap:28px;flex-wrap:wrap}}
-.social a{font-family:'Baloo 2',cursive;font-weight:800;font-size:1.45rem;text-decoration:none;border-bottom:4px solid var(--azul);padding-bottom:2px}
-.social a:nth-child(2){border-bottom-color:var(--rosa)}
-.social a:nth-child(3){border-bottom-color:var(--verde)}
-.social a:nth-child(4){border-bottom-color:var(--laranja)}
-.social a:hover{background:var(--amarelo)}
+/* Redes no fim da home: mesma linha de seguir, em grade */
+.seguir-linha{display:grid;grid-template-columns:1fr;gap:4px 20px;border-top:var(--borda);margin-top:8px}
+@media(min-width:640px){.seguir-linha{grid-template-columns:1fr 1fr}}
+@media(min-width:960px){.seguir-linha{grid-template-columns:repeat(5,1fr)}}
+@media(min-width:960px){.seguir-linha .seguir-item{flex-direction:column;align-items:flex-start;gap:10px;padding:16px 4px;border-top:0}}
+@media(min-width:960px){.seguir-linha .seguir-texto strong{font-size:1.05rem}}
 
 footer{background:var(--marrom);color:#fff;padding:36px 0 32px;margin-top:40px}
 footer p{margin:8px 0;max-width:70ch}
