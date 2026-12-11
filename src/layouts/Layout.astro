@@ -1,0 +1,84 @@
+---
+interface Props { title: string; description: string; }
+const { title, description } = Astro.props;
+---
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{title}</title>
+<meta name="description" content={description} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:type" content="website" />
+<link rel="icon" type="image/png" href="/icon.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --rosa:#FF6F91; --amarelo:#FFD24D; --verde:#4DBA7D; --azul:#4AA6E0;
+  --laranja:#FF8A5B; --off:#FFF7F2; --marrom:#5A3E2B;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Nunito',system-ui,sans-serif;background:var(--off);color:var(--marrom);line-height:1.6}
+h1,h2,h3{font-family:'Baloo 2',cursive;font-weight:800;line-height:1.15;color:var(--marrom)}
+a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+header.site{position:sticky;top:0;background:#fff;border-bottom:4px solid var(--amarelo);z-index:10}
+header .wrap{display:flex;align-items:center;gap:12px;padding:10px 16px;flex-wrap:wrap}
+header img.logo{height:52px;width:auto}
+nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+nav a{text-decoration:none;font-weight:700;padding:8px 14px;border-radius:999px}
+nav a:hover{background:var(--off)}
+nav a.cta{background:var(--rosa);color:#fff}
+.hero{background:linear-gradient(180deg,#fff, var(--off));text-align:center;padding:48px 16px 40px}
+.hero h1{font-size:clamp(2rem,6vw,3.2rem);margin:12px 0 8px}
+.hero h1 span{color:var(--rosa)}
+.hero p.lead{font-size:1.15rem;max-width:640px;margin:0 auto 20px}
+.hero img.hero-logo{max-width:280px;width:70%;height:auto}
+.btn{display:inline-block;text-decoration:none;font-weight:800;font-family:'Baloo 2',cursive;font-size:1.05rem;padding:12px 22px;border-radius:999px;margin:4px}
+.btn-rosa{background:var(--rosa);color:#fff}
+.btn-azul{background:var(--azul);color:#fff}
+.btn-branco{background:#fff;border:2px solid var(--rosa);color:var(--rosa)}
+section{padding:32px 0}
+.cards{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:640px){.cards{grid-template-columns:1fr 1fr}}
+.card{background:#fff;border-radius:20px;padding:22px;box-shadow:0 4px 16px rgba(90,62,43,.08);border-top:6px solid var(--verde)}
+.card:nth-child(2){border-top-color:var(--azul)}
+.card:nth-child(3){border-top-color:var(--amarelo)}
+.card:nth-child(4){border-top-color:var(--rosa)}
+.social{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.social a{text-decoration:none;font-weight:800;padding:12px 20px;border-radius:999px;background:#fff;border:2px solid var(--azul);color:var(--azul)}
+.social a:nth-child(2){border-color:var(--rosa);color:var(--rosa)}
+.social a:nth-child(3){border-color:var(--verde);color:#2e8f5e}
+.social a:nth-child(4){border-color:var(--laranja);color:var(--laranja)}
+footer{background:var(--marrom);color:#fff;text-align:center;padding:28px 16px;margin-top:32px}
+footer p{margin:6px 0}
+footer a{color:var(--amarelo)}
+.stripe{height:10px;background:linear-gradient(90deg,var(--rosa) 0 20%,var(--amarelo) 20% 40%,var(--verde) 40% 60%,var(--azul) 60% 80%,var(--laranja) 80% 100%)}
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a href="/"><img class="logo" src="/logo.png" alt="Bonnie Kids — blocos ABC" /></a>
+    <nav>
+      <a href="/">Início</a>
+      <a href="/achadinhos">Achadinhos</a>
+      <a class="cta" href="/achadinhos">Ver na Shopee</a>
+    </nav>
+  </div>
+</header>
+<main><slot /></main>
+<footer>
+  <div class="wrap">
+    <p><strong>Bonnie Kids</strong> — Amor que cuida, qualidade que fica.</p>
+    <p>Instagram, Threads, Pinterest e Facebook: <a href="https://www.instagram.com/casa_da_bonnie" target="_blank" rel="noopener">@casa_da_bonnie</a></p>
+    <p>#publi · Link de afiliado — posso ganhar uma comissão, sem custo extra para você.</p>
+  </div>
+</footer>
+<div class="stripe" aria-hidden="true"></div>
+</body>
+</html>

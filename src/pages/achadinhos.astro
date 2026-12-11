@@ -1,0 +1,122 @@
+---
+import Layout from '../layouts/Layout.astro';
+import products from '../data/products.json';
+
+const fmt = (v: number) => 'R$ ' + v.toFixed(2).replace('.', ',');
+const afiliados = ['Shopee', 'Mercado Livre', 'TikTok Shop', 'Amazon', 'Temu'];
+---
+<Layout title="Achadinhos — Bonnie Kids" description="Achadinhos da Bonnie Kids para mães e bebês, separados por loja: Shopee, Mercado Livre, TikTok Shop, Amazon e Temu.">
+<style>
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.tabs button{font-family:'Baloo 2',cursive;font-weight:800;font-size:1rem;padding:10px 18px;border-radius:999px;border:2px solid var(--azul);background:#fff;color:var(--azul);cursor:pointer}
+.tabs button.active{background:var(--rosa);border-color:var(--rosa);color:#fff}
+.tabs button:disabled{opacity:.55;cursor:default}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 20px}
+.tools input,.tools select{font-family:'Nunito',sans-serif;font-size:1rem;padding:10px 14px;border-radius:12px;border:2px solid #ead9c8;background:#fff;color:var(--marrom)}
+.tools input{flex:1;min-width:200px}
+.grid{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:600px){.grid{grid-template-columns:1fr 1fr}}
+@media(min-width:960px){.grid{grid-template-columns:1fr 1fr 1fr}}
+.pcard{background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 4px 16px rgba(90,62,43,.08);display:flex;flex-direction:column}
+.pcard img{width:100%;height:220px;object-fit:cover;background:#fff}
+.pcard .body{padding:16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.pcard h3{margin:0;font-size:1.15rem}
+.pcard .meta{font-size:.9rem;color:#7a5c48}
+.pcard .price{font-family:'Baloo 2',cursive;font-weight:800;font-size:1.35rem;color:var(--rosa)}
+.pcard .btn{margin-top:auto;text-align:center}
+.badge{display:inline-block;background:var(--amarelo);font-weight:800;font-size:.8rem;padding:2px 10px;border-radius:999px}
+.em-breve{background:#fff;border-radius:20px;padding:32px;text-align:center;box-shadow:0 4px 16px rgba(90,62,43,.08)}
+.hidden{display:none}
+</style>
+
+<section>
+  <div class="wrap">
+    <h1>Achadinhos da Bonnie Kids</h1>
+    <p>Os achadinhos que a gente indica, separados por loja. Clique em uma aba para ver os produtos de cada afiliado — o botão leva direto para a loja.</p>
+
+    <div class="tabs" role="tablist" aria-label="Afiliados">
+      {afiliados.map((a, i) => (
+        <button class={i === 0 ? 'active' : ''} data-tab={a} role="tab" aria-selected={i === 0 ? 'true' : 'false'}>{a}{a === 'Shopee' ? ` (${products.length})` : ''}</button>
+      ))}
+    </div>
+
+    <div id="pane-Shopee" class="pane">
+      <div class="tools">
+        <input id="busca" type="search" placeholder="Buscar achadinho… ex.: fralda, body, brinquedo" aria-label="Buscar achadinho" />
+        <select id="ordem" aria-label="Ordenar">
+          <option value="vendas">Mais vendidos</option>
+          <option value="preco-menor">Menor preço</option>
+          <option value="preco-maior">Maior preço</option>
+          <option value="avaliacao">Melhor avaliação</option>
+        </select>
+      </div>
+      <p id="contador" style="margin:0 0 12px">{products.length} achadinhos na Shopee</p>
+      <div class="grid" id="grid">
+        {products.map((p) => (
+          <article class="pcard" data-nome={p.nome.toLowerCase()} data-vendas={p.vendas} data-preco={p.preco} data-avaliacao={p.avaliacao}>
+            <img src={p.image_url} alt={p.nome} loading="lazy" />
+            <div class="body">
+              <h3>{p.nome}</h3>
+              <p style="margin:0">Achadinho selecionado pela Bonnie Kids para mães e bebês — confira na Shopee.</p>
+              <p class="meta">★ {p.avaliacao.toFixed(1)} · {p.vendas.toLocaleString('pt-BR')} vendidos · Loja: {p.loja}</p>
+              <p class="price">{fmt(p.preco)}</p>
+              <a class="btn btn-rosa" href={p.link_longo} target="_blank" rel="noopener sponsored">Ver na Shopee</a>
+              <p class="meta" style="margin:0">{p.id}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+
+    {afiliados.slice(1).map((a) => (
+      <div id={`pane-${a}`} class="pane hidden">
+        <div class="em-breve">
+          <h2>{a} — em breve</h2>
+          <p>Os achadinhos da {a} ainda estão chegando por aqui. Por enquanto, todos os achadinhos da semana estão na aba Shopee. Volte em breve — novos achadinhos entram toda semana.</p>
+          <p><a class="btn btn-rosa" href="#pane-Shopee" data-goto="Shopee">Ver achadinhos da Shopee</a></p>
+        </div>
+      </div>
+    ))}
+  </div>
+</section>
+
+<script>
+  const tabs = document.querySelectorAll('[data-tab]');
+  const panes = document.querySelectorAll('.pane');
+  function show(name) {
+    tabs.forEach(t => {
+      const on = t.getAttribute('data-tab') === name;
+      t.classList.toggle('active', on);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    panes.forEach(p => p.classList.toggle('hidden', p.id !== 'pane-' + name));
+  }
+  tabs.forEach(t => t.addEventListener('click', () => show(t.getAttribute('data-tab'))));
+  document.querySelectorAll('[data-goto]').forEach(b => b.addEventListener('click', () => show(b.getAttribute('data-goto'))));
+
+  const busca = document.getElementById('busca');
+  const ordem = document.getElementById('ordem');
+  const grid = document.getElementById('grid');
+  const contador = document.getElementById('contador');
+  function filtrar() {
+    const q = (busca.value || '').toLowerCase().trim();
+    let visiveis = 0;
+    grid.querySelectorAll('.pcard').forEach(c => {
+      const ok = !q || c.getAttribute('data-nome').includes(q);
+      c.style.display = ok ? '' : 'none';
+      if (ok) visiveis++;
+    });
+    contador.textContent = visiveis + (visiveis === 1 ? ' achadinho na Shopee' : ' achadinhos na Shopee');
+  }
+  function ordenar() {
+    const key = ordem.value;
+    const cards = Array.from(grid.querySelectorAll('.pcard'));
+    const val = c => Number(c.getAttribute('data-' + (key === 'avaliacao' ? 'avaliacao' : key.startsWith('preco') ? 'preco' : 'vendas')));
+    cards.sort((a, b) => key === 'preco-menor' ? val(a) - val(b) : val(b) - val(a));
+    cards.forEach(c => grid.appendChild(c));
+  }
+  busca.addEventListener('input', filtrar);
+  ordem.addEventListener('change', ordenar);
+  ordenar();
+</script>
+</Layout>
