@@ -1,35 +1,125 @@
 ---
+// DRAFT — NÃO PUBLICADO. Rascunho preparado em 11/12/2026 para a aba Mercado Livre.
+//
+// MOTIVO: a versão atual desta página é 100% Shopee por código, apesar do
+// comentário dizer que as abas "voltam sozinhas" quando um afiliado tiver
+// produto:
+//   const afiliadosComProdutos = products.length > 0 ? ['Shopee'] : [];
+// Só existe o pane-Shopee, o botão diz sempre "Ver na Shopee", o contador
+// diz sempre "achadinhos na Shopee" e o link usado é sempre p.link_longo
+// (campo Shopee). Se os 20 produtos do ML forem só acrescentados ao
+// products.json, a aba do ML NUNCA aparece — eles cairiam misturados no
+// pane da Shopee, com botão "Ver na Shopee".
+//
+// O QUE MUDA NESTE RASCUNHO (comportamento da Shopee preservado):
+// - Afiliados derivados dos produtos, numa ordem fixa (Shopee, Mercado
+//   Livre, TikTok Shop, Amazon, Temu); aba só existe para quem tem produto.
+// - Um pane por afiliado, cada um com sua nuvem de tags (contadores por
+//   afiliado), busca, ordenação e contador próprios.
+// - Link por afiliado: Shopee usa link_longo; demais usam link_afiliado
+//   (com fallback para link_longo/product_link, para não quebrar se o campo
+//   vier com outro nome). Botão "Ver na Shopee" / "Ver no Mercado Livre".
+// - Selo "Mais vendido": top 3 por vendas DENTRO de cada afiliado (antes
+//   era os 3 primeiros do arquivo; na Shopee dá no mesmo, porque BK-00001
+//   a BK-00003 já são os 3 mais vendidos).
+// - Regra "sem preço" e abas vazias ocultas mantidas.
+//
+// DADOS PRONTOS (11/12/2026, aguardando só a aprovação da Eliana):
+// - Os 20 produtos ML com link_afiliado meli.la estão em
+//   mercado-livre/products-ml-20.json — é só juntar ao products.json.
+// - Campo do link ML no products.json: "link_afiliado" (o rascunho já
+//   aceita link_longo como fallback).
+// - Vendas do ML vêm em faixa (+10mil, +5mil...): o JSON guarda o piso e
+//   vendas_aprox=true, e o card mostra "10.000+ vendidos".
+// - Loja: só a cadeira Atentu tem loja conhecida; a linha "Loja:" só
+//   aparece quando o produto tem loja.
+// - Nuvem de tags no celular (pedido da Eliana, 11/12): escondida atrás
+//   do botão "Filtrar por tipo de produto"; no desktop continua aberta.
+//   Depois de escolher uma tag no celular, a nuvem fecha sozinha.
+// - ATENÇÃO — 2 itens com avaliação 4,3 (abaixo do padrão 4,5 da Shopee):
+//   ML-00007 e ML-00008 (travas de geladeira/gaveta). E os 3 tatames EVA
+//   (ML-00010/11/12) são quase-duplicatas entre si (só muda cor/quantidade).
+//   Como o ML é só para popular a aba, fora do fluxo de domingo, pode ficar
+//   — mas vale a Eliana confirmar se mantém os 3 tatames e os 2 de 4,3.
+//
+// COMO APLICAR (não fazer sem a aprovação da Eliana):
+// 1. Conferir os links/fotos dos 20 produtos do ML quando o navegador voltar.
+// 2. Copiar este arquivo por cima de src/pages/achadinhos.astro.
+// 3. Acrescentar os 20 produtos ao src/data/products.json com
+//    afiliado "Mercado Livre" e link_afiliado.
+// 4. npm run build + conferir ao vivo as duas abas antes de publicar.
 import Layout from '../layouts/Layout.astro';
 import products from '../data/products.json';
 
-// Afiliados futuros: Mercado Livre, TikTok Shop, Amazon, Temu.
-// Só aparece aba de afiliado que já tem produto — eles voltam sozinhos
-// quando tiverem produtos.
-const afiliadosComProdutos = products.length > 0 ? ['Shopee'] : [];
+// Ordem fixa das abas; só aparece quem já tem produto (aba vazia some).
+const ORDEM_AFILIADOS = ['Shopee', 'Mercado Livre', 'TikTok Shop', 'Amazon', 'Temu'];
+const afiliadosComProdutos = ORDEM_AFILIADOS.filter(a => products.some(p => p.afiliado === a));
+const produtosDe = (a: string) => products.filter(p => p.afiliado === a);
+const slug = (a: string) => a.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+// Link do card: Shopee mantém link_longo; demais afiliados usam link_afiliado.
+const linkDe = (p: any) => p.link_longo ?? p.link_afiliado ?? p.product_link ?? '#';
+const rotuloBotao: Record<string, string> = {
+  'Shopee': 'Ver na Shopee',
+  'Mercado Livre': 'Ver no Mercado Livre',
+  'TikTok Shop': 'Ver na TikTok Shop',
+  'Amazon': 'Ver na Amazon',
+  'Temu': 'Ver na Temu',
+};
+const emLoja: Record<string, string> = {
+  'Shopee': 'na Shopee',
+  'Mercado Livre': 'no Mercado Livre',
+  'TikTok Shop': 'na TikTok Shop',
+  'Amazon': 'na Amazon',
+  'Temu': 'na Temu',
+};
+// Top 3 mais vendidos dentro de cada afiliado levam o selo.
+const topVendidos = (a: string) =>
+  new Set([...produtosDe(a)].sort((x, y) => y.vendas - x.vendas).slice(0, 3).map(p => p.id));
 
-// Nuvem de tags da semana, por tipo de produto (um produto pode ter 2 tags).
-// Quando a semana mudar, atualizar os IDs aqui — os contadores são calculados.
+// Nuvem de tags, por tipo de produto (um produto pode ter 2 tags).
+// IDs Shopee BK-00001..21 (semana 07-13/12) + IDs propostos p/ ML:
+// ML-00001 Bicicleta equilíbrio · ML-00002 Mesinha didática · ML-00003
+// Trocador · ML-00004 Saída maternidade · ML-00005 Babá eletrônica ·
+// ML-00006 Kit introdução alimentar · ML-00007 Kit 4 travas · ML-00008 Kit
+// 3 travas · ML-00009 Carrinho Cosco · ML-00010 Kit 10 tatames rosa/lilás
+// · ML-00011 Kit 12 tatames azul · ML-00012 Kit 25 tatames preto ·
+// ML-00013 Sapatinho bebê · ML-00014 Cadeira veicular · ML-00015/16
+// Andadores · ML-00017 Kit macacão+chapéu · ML-00018 Urso Teddy ·
+// ML-00019 Kit 3 macacão · ML-00020 Absorventes Cremer.
 const TAGS = [
-  { id: 'higiene', rotulo: 'Higiene e fraldas', ids: ['BK-00001', 'BK-00002', 'BK-00007', 'BK-00009', 'BK-00010', 'BK-00011', 'BK-00013', 'BK-00018'] },
-  { id: 'brinquedos', rotulo: 'Brinquedos', ids: ['BK-00004', 'BK-00008', 'BK-00012', 'BK-00016', 'BK-00017', 'BK-00020'] },
-  { id: 'roupinhas', rotulo: 'Roupinhas', ids: ['BK-00006', 'BK-00019', 'BK-00021'] },
-  { id: 'mamae', rotulo: 'Para a mamãe', ids: ['BK-00005', 'BK-00019'] },
-  { id: 'quarto', rotulo: 'Quarto e sono', ids: ['BK-00009', 'BK-00014', 'BK-00015'] },
-  { id: 'passeio', rotulo: 'Passeio', ids: ['BK-00003', 'BK-00012'] },
+  { id: 'higiene', rotulo: 'Higiene e fraldas', ids: ['BK-00001', 'BK-00002', 'BK-00007', 'BK-00009', 'BK-00010', 'BK-00011', 'BK-00013', 'BK-00018', 'ML-00003'] },
+  { id: 'brinquedos', rotulo: 'Brinquedos', ids: ['BK-00004', 'BK-00008', 'BK-00012', 'BK-00016', 'BK-00017', 'BK-00020', 'ML-00001', 'ML-00002', 'ML-00015', 'ML-00016', 'ML-00018'] },
+  { id: 'roupinhas', rotulo: 'Roupinhas', ids: ['BK-00006', 'BK-00019', 'BK-00021', 'ML-00004', 'ML-00013', 'ML-00017', 'ML-00019'] },
+  { id: 'mamae', rotulo: 'Para a mamãe', ids: ['BK-00005', 'BK-00019', 'ML-00020'] },
+  { id: 'quarto', rotulo: 'Quarto e sono', ids: ['BK-00009', 'BK-00014', 'BK-00015', 'ML-00003', 'ML-00005', 'ML-00007', 'ML-00008', 'ML-00010', 'ML-00011', 'ML-00012'] },
+  { id: 'passeio', rotulo: 'Passeio', ids: ['BK-00003', 'BK-00012', 'ML-00001', 'ML-00009', 'ML-00014'] },
+  { id: 'alimentacao', rotulo: 'Alimentação', ids: ['ML-00006'] },
 ];
 const tagsDe = (id: string) => TAGS.filter(t => t.ids.includes(id)).map(t => t.id).join(' ');
-const totalTag = (t: { ids: string[] }) => t.ids.length;
+// Só mostra, no pane de cada afiliado, as tags que têm produto dele.
+const tagsDoAfiliado = (a: string) =>
+  TAGS.map(t => ({ ...t, ids: t.ids.filter(id => produtosDe(a).some(p => p.id === id)) }))
+    .filter(t => t.ids.length > 0);
 ---
-<Layout title="Achadinhos — Bonnie Kids" description="Achadinhos da Bonnie Kids para mães e bebês na Shopee, com filtro por tipo de produto.">
+
+<Layout title="Achadinhos — Bonnie Kids" description="Achadinhos da Bonnie Kids para mães e bebês, separados por loja.">
 <style>
 .tabs{display:flex;gap:4px 22px;flex-wrap:wrap;margin:20px 0 8px;border-bottom:3px solid var(--marrom)}
 .tabs button{font-family:'Baloo 2',cursive;font-weight:800;font-size:1.1rem;padding:10px 4px;border:0;border-bottom:5px solid transparent;background:none;color:var(--marrom);cursor:pointer;margin-bottom:-3px}
 .tabs button:hover{border-bottom-color:var(--amarelo)}
 .tabs button.active{border-bottom-color:var(--rosa);color:var(--marrom)}
-.tools{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0 12px}
+.tools{display:flex;gap:8px 22px;flex-wrap:wrap;margin:20px 0 12px}
 .tools input,.tools select{font-family:'Nunito',sans-serif;font-size:1rem;padding:11px 14px;border:var(--borda);border-radius:8px;background:#fff;color:var(--marrom)}
 .tools input{flex:1;min-width:200px}
 .nuvem{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 4px}
+.filtro-toggle{display:none}
+@media(max-width:600px){
+  .filtro-toggle{display:inline-flex;align-items:center;gap:8px;font-family:'Nunito',sans-serif;font-weight:700;font-size:.95rem;padding:9px 16px;border-radius:999px;border:2px solid var(--marrom);background:#fff;color:var(--marrom);cursor:pointer;margin:16px 0 4px}
+  .filtro-toggle svg{transition:transform .2s}
+  .filtro-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
+  .nuvem{display:none}
+  .nuvem.aberta{display:flex}
+}
 .nuvem button{font-family:'Nunito',sans-serif;font-weight:700;font-size:.95rem;padding:7px 14px;border-radius:999px;border:2px solid var(--marrom);background:#fff;color:var(--marrom);cursor:pointer}
 .nuvem button:hover{background:var(--off)}
 .nuvem button.active{background:var(--rosa);border-color:var(--rosa);color:#fff}
@@ -52,49 +142,52 @@ const totalTag = (t: { ids: string[] }) => t.ids.length;
 <section>
   <div class="wrap">
     <h1>Achadinhos da Bonnie Kids</h1>
-    <p>Os achadinhos da semana na Shopee. Toque numa tag para filtrar por tipo de produto, ou busque pelo nome — o botão leva direto para a loja.</p>
+    <p>Os achadinhos da Bonnie, separados por loja. Toque numa tag para filtrar por tipo de produto, ou busque pelo nome — o botão leva direto para a loja.</p>
 
     {afiliadosComProdutos.length > 1 && (
       <div class="tabs" role="tablist" aria-label="Afiliados">
         {afiliadosComProdutos.map((a, i) => (
-          <button class={i === 0 ? 'active' : ''} data-tab={a} role="tab" aria-selected={i === 0 ? 'true' : 'false'}>{a}{a === 'Shopee' ? ` (${products.length})` : ''}</button>
+          <button class={i === 0 ? 'active' : ''} data-tab={slug(a)} role="tab" aria-selected={i === 0 ? 'true' : 'false'}>{a} ({produtosDe(a).length})</button>
         ))}
       </div>
     )}
 
-    <div id="pane-Shopee" class="pane">
-      <div class="nuvem" role="group" aria-label="Filtrar por tipo de produto">
-        <button class="active" data-tag="todos" aria-pressed="true">Todos <small>({products.length})</small></button>
-        {TAGS.map(t => (
-          <button data-tag={t.id} aria-pressed="false">{t.rotulo} <small>({totalTag(t)})</small></button>
-        ))}
-      </div>
-      <div class="tools">
-        <input id="busca" type="search" placeholder="Buscar achadinho… ex.: fralda, body, brinquedo" aria-label="Buscar achadinho" />
-        <select id="ordem" aria-label="Ordenar">
-          <option value="vendas">Mais vendidos</option>
-          <option value="avaliacao">Melhor avaliação</option>
-        </select>
-      </div>
-      <p id="contador" style="margin:0 0 12px">{products.length} achadinhos na Shopee</p>
-      <div class="grid" id="grid">
-        {products.map((p, i) => (
-          <article class="pcard" data-nome={p.nome.toLowerCase()} data-vendas={p.vendas} data-avaliacao={p.avaliacao} data-tags={tagsDe(p.id)}>
-            <img src={p.image_url} alt={p.nome} loading="lazy" />
-            <div class="body">
-              <div class="topo">
-                {i < 3 ? <span class="badge">Mais vendido</span> : <span></span>}
-                <span class="codigo">{p.id}</span>
+    {afiliadosComProdutos.map((a, i) => (
+      <div class="pane" id={'pane-' + slug(a)} class:list={[{ hidden: i !== 0 }]}>
+        <button class="filtro-toggle" type="button" aria-expanded="false">Filtrar por tipo de produto <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button>
+        <div class="nuvem" role="group" aria-label="Filtrar por tipo de produto">
+          <button class="active" data-tag="todos" aria-pressed="true">Todos <small>({produtosDe(a).length})</small></button>
+          {tagsDoAfiliado(a).map(t => (
+            <button data-tag={t.id} aria-pressed="false">{t.rotulo} <small>({t.ids.length})</small></button>
+          ))}
+        </div>
+        <div class="tools">
+          <input class="busca" type="search" placeholder="Buscar achadinho… ex.: fralda, body, brinquedo" aria-label="Buscar achadinho" />
+          <select class="ordem" aria-label="Ordenar">
+            <option value="vendas">Mais vendidos</option>
+            <option value="avaliacao">Melhor avaliação</option>
+          </select>
+        </div>
+        <p class="contador" style="margin:0 0 12px">{produtosDe(a).length} {produtosDe(a).length === 1 ? 'achadinho' : 'achadinhos'} {emLoja[a] ?? ('na ' + a)}</p>
+        <div class="grid">
+          {produtosDe(a).map((p) => (
+            <article class="pcard" data-nome={p.nome.toLowerCase()} data-vendas={p.vendas} data-avaliacao={p.avaliacao} data-tags={tagsDe(p.id)}>
+              <img src={p.image_url} alt={p.nome} loading="lazy" />
+              <div class="body">
+                <div class="topo">
+                  {topVendidos(a).has(p.id) ? <span class="badge">Mais vendido</span> : <span></span>}
+                  <span class="codigo">{p.id}</span>
+                </div>
+                <h3>{p.nome}</h3>
+                <p class="meta">★ {p.avaliacao.toFixed(1).replace('.', ',')} ({p.vendas.toLocaleString('pt-BR')}{p.vendas_aprox ? '+' : ''} vendidos)</p>
+                {p.loja && <p class="meta">Loja: {p.loja}</p>}
+                <a class="btn btn-rosa" href={linkDe(p)} target="_blank" rel="noopener sponsored">{rotuloBotao[a] ?? ('Ver na ' + a)}</a>
               </div>
-              <h3>{p.nome}</h3>
-              <p class="meta">★ {p.avaliacao.toFixed(1).replace('.', ',')} ({p.vendas.toLocaleString('pt-BR')} vendidos)</p>
-              <p class="meta">Loja: {p.loja}</p>
-              <a class="btn btn-rosa" href={p.link_longo} target="_blank" rel="noopener sponsored">Ver na Shopee</a>
-            </div>
-          </article>
-        ))}
+            </article>
+          ))}
+        </div>
       </div>
-    </div>
+    ))}
   </div>
 </section>
 
@@ -110,50 +203,68 @@ const totalTag = (t: { ids: string[] }) => t.ids.length;
     panes.forEach(p => p.classList.toggle('hidden', p.id !== 'pane-' + name));
   }
   tabs.forEach(t => t.addEventListener('click', () => show(t.getAttribute('data-tab'))));
-  document.querySelectorAll('[data-goto]').forEach(b => b.addEventListener('click', () => show(b.getAttribute('data-goto'))));
 
-  const busca = document.getElementById('busca');
-  const ordem = document.getElementById('ordem');
-  const grid = document.getElementById('grid');
-  const contador = document.getElementById('contador');
-  const botoesTag = document.querySelectorAll('[data-tag]');
-  let tagAtiva = 'todos';
-  function rotuloTag() {
-    if (tagAtiva === 'todos') return '';
-    const b = document.querySelector('[data-tag="' + tagAtiva + '"]');
-    return b ? ' · ' + b.textContent.replace(/\s*\(\d+\)\s*$/, '') : '';
-  }
-  function filtrar() {
-    const q = (busca.value || '').toLowerCase().trim();
-    let visiveis = 0;
-    grid.querySelectorAll('.pcard').forEach(c => {
-      const tags = (c.getAttribute('data-tags') || '').split(' ');
-      const okBusca = !q || c.getAttribute('data-nome').includes(q);
-      const okTag = tagAtiva === 'todos' || tags.includes(tagAtiva);
-      const ok = okBusca && okTag;
-      c.style.display = ok ? '' : 'none';
-      if (ok) visiveis++;
-    });
-    contador.textContent = visiveis + (visiveis === 1 ? ' achadinho na Shopee' : ' achadinhos na Shopee') + rotuloTag();
-  }
-  botoesTag.forEach(b => b.addEventListener('click', () => {
-    tagAtiva = b.getAttribute('data-tag');
-    botoesTag.forEach(x => {
-      const on = x === b;
-      x.classList.toggle('active', on);
-      x.setAttribute('aria-pressed', on ? 'true' : 'false');
-    });
-    filtrar();
-  }));
-  function ordenar() {
-    const key = ordem.value;
-    const cards = Array.from(grid.querySelectorAll('.pcard'));
-    const val = c => Number(c.getAttribute('data-' + (key === 'avaliacao' ? 'avaliacao' : 'vendas')));
-    cards.sort((a, b) => val(b) - val(a));
-    cards.forEach(c => grid.appendChild(c));
-  }
-  busca.addEventListener('input', filtrar);
-  ordem.addEventListener('change', ordenar);
-  ordenar();
+  // Busca, tag e ordenação funcionam dentro de cada pane (por afiliado).
+  panes.forEach(pane => {
+    const busca = pane.querySelector('.busca');
+    const ordem = pane.querySelector('.ordem');
+    const grid = pane.querySelector('.grid');
+    const contador = pane.querySelector('.contador');
+    const botoesTag = pane.querySelectorAll('[data-tag]');
+    const toggleFiltro = pane.querySelector('.filtro-toggle');
+    const nuvem = pane.querySelector('.nuvem');
+    if (toggleFiltro && nuvem) {
+      toggleFiltro.addEventListener('click', () => {
+        const aberta = nuvem.classList.toggle('aberta');
+        toggleFiltro.setAttribute('aria-expanded', aberta ? 'true' : 'false');
+      });
+    }
+    const total = grid.querySelectorAll('.pcard').length;
+    const nomeLoja = contador.textContent.replace(/^\d+ achadinhos? /, '').replace(/^\d+ achadinho /, '');
+    let tagAtiva = 'todos';
+    function rotuloTag() {
+      if (tagAtiva === 'todos') return '';
+      const b = pane.querySelector('[data-tag="' + tagAtiva + '"]');
+      return b ? ' · ' + b.textContent.replace(/\s*\(\d+\)\s*$/, '') : '';
+    }
+    function filtrar() {
+      const q = (busca.value || '').toLowerCase().trim();
+      let visiveis = 0;
+      grid.querySelectorAll('.pcard').forEach(c => {
+        const tags = (c.getAttribute('data-tags') || '').split(' ');
+        const okBusca = !q || c.getAttribute('data-nome').includes(q);
+        const okTag = tagAtiva === 'todos' || tags.includes(tagAtiva);
+        const ok = okBusca && okTag;
+        c.style.display = ok ? '' : 'none';
+        if (ok) visiveis++;
+      });
+      contador.textContent = visiveis + (visiveis === 1 ? ' achadinho ' : ' achadinhos ') + nomeLoja + rotuloTag();
+    }
+    botoesTag.forEach(b => b.addEventListener('click', () => {
+      tagAtiva = b.getAttribute('data-tag');
+      botoesTag.forEach(x => {
+        const on = x === b;
+        x.classList.toggle('active', on);
+        x.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      // No celular, fecha a nuvem depois de escolher a tag, para os
+      // resultados aparecerem sem rolar.
+      if (window.innerWidth <= 600 && nuvem && toggleFiltro) {
+        nuvem.classList.remove('aberta');
+        toggleFiltro.setAttribute('aria-expanded', 'false');
+      }
+      filtrar();
+    }));
+    function ordenar() {
+      const key = ordem.value;
+      const cards = Array.from(grid.querySelectorAll('.pcard'));
+      const val = c => Number(c.getAttribute('data-' + (key === 'avaliacao' ? 'avaliacao' : 'vendas')));
+      cards.sort((a, b) => val(b) - val(a));
+      cards.forEach(c => grid.appendChild(c));
+    }
+    busca.addEventListener('input', filtrar);
+    ordem.addEventListener('change', ordenar);
+    ordenar();
+  });
 </script>
 </Layout>
