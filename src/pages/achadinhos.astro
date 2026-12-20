@@ -58,13 +58,13 @@ const topVendidos = (a: string) =>
 // Andadores · ML-00017 Kit macacão+chapéu · ML-00018 Urso Teddy ·
 // ML-00019 Kit 3 macacão · ML-00020 Absorventes Cremer.
 const TAGS = [
-  { id: 'higiene', rotulo: 'Higiene e fraldas', ids: ['BK-00046', 'BK-00047', 'BK-00049', 'BK-00022', 'BK-00024', 'BK-00031', 'BK-00039', 'BK-00040', 'ML-00003', 'BK-00001', 'BK-00002', 'BK-00007', 'BK-00009', 'BK-00010', 'BK-00011', 'BK-00013', 'BK-00018'] },
-  { id: 'brinquedos', rotulo: 'Brinquedos', ids: ['BK-00044', 'BK-00050', 'BK-00053', 'BK-00061', 'BK-00062', 'BK-00026', 'BK-00027', 'BK-00028', 'BK-00030', 'BK-00035', 'BK-00041', 'ML-00001', 'ML-00002', 'ML-00015', 'ML-00016', 'ML-00018', 'BK-00004', 'BK-00008', 'BK-00012', 'BK-00016', 'BK-00017', 'BK-00020'] },
-  { id: 'roupinhas', rotulo: 'Roupinhas', ids: ['BK-00043', 'BK-00048', 'BK-00052', 'BK-00058', 'BK-00059', 'BK-00060', 'BK-00037', 'BK-00042', 'ML-00004', 'ML-00013', 'ML-00017', 'ML-00019', 'BK-00006', 'BK-00019', 'BK-00021'] },
-  { id: 'mamae', rotulo: 'Para a mamãe', ids: ['BK-00045', 'BK-00051', 'BK-00054', 'BK-00023', 'BK-00025', 'BK-00034', 'ML-00020', 'BK-00005', 'BK-00019'] },
-  { id: 'quarto', rotulo: 'Quarto e sono', ids: ['BK-00055', 'BK-00056', 'BK-00057', 'BK-00063', 'BK-00032', 'BK-00036', 'ML-00003', 'ML-00005', 'ML-00007', 'ML-00008', 'ML-00010', 'ML-00011', 'ML-00012', 'BK-00009', 'BK-00014', 'BK-00015'] },
-  { id: 'passeio', rotulo: 'Passeio', ids: ['BK-00029', 'BK-00033', 'BK-00038', 'ML-00001', 'ML-00009', 'ML-00014', 'BK-00003', 'BK-00012'] },
-  { id: 'alimentacao', rotulo: 'Alimentação', ids: ['ML-00006'] },
+  { id: 'higiene', rotulo: 'Higiene e fraldas', ids: ['BK-00046', 'BK-00047', 'BK-00049', 'BK-00022', 'BK-00024', 'BK-00031', 'BK-00039', 'BK-00040', 'ML-00003', 'BK-00001', 'BK-00002', 'BK-00007', 'BK-00009', 'BK-00010', 'BK-00011', 'BK-00013', 'BK-00018', 'ML-00022', 'ML-00031', 'ML-00033', 'ML-00037', 'ML-00040'] },
+  { id: 'brinquedos', rotulo: 'Brinquedos', ids: ['BK-00044', 'BK-00050', 'BK-00053', 'BK-00061', 'BK-00062', 'BK-00026', 'BK-00027', 'BK-00028', 'BK-00030', 'BK-00035', 'BK-00041', 'ML-00001', 'ML-00002', 'ML-00015', 'ML-00016', 'ML-00018', 'BK-00004', 'BK-00008', 'BK-00012', 'BK-00016', 'BK-00017', 'BK-00020', 'ML-00026', 'ML-00034'] },
+  { id: 'roupinhas', rotulo: 'Roupinhas', ids: ['BK-00043', 'BK-00048', 'BK-00052', 'BK-00058', 'BK-00059', 'BK-00060', 'BK-00037', 'BK-00042', 'ML-00004', 'ML-00013', 'ML-00017', 'ML-00019', 'BK-00006', 'BK-00019', 'BK-00021', 'ML-00025', 'ML-00027', 'ML-00030'] },
+  { id: 'mamae', rotulo: 'Para a mamãe', ids: ['BK-00045', 'BK-00051', 'BK-00054', 'BK-00023', 'BK-00025', 'BK-00034', 'ML-00020', 'BK-00005', 'BK-00019', 'ML-00021', 'ML-00028', 'ML-00029', 'ML-00035'] },
+  { id: 'quarto', rotulo: 'Quarto e sono', ids: ['BK-00055', 'BK-00056', 'BK-00057', 'BK-00063', 'BK-00032', 'BK-00036', 'ML-00003', 'ML-00005', 'ML-00007', 'ML-00008', 'ML-00010', 'ML-00011', 'ML-00012', 'BK-00009', 'BK-00014', 'BK-00015', 'ML-00032', 'ML-00036'] },
+  { id: 'passeio', rotulo: 'Passeio', ids: ['BK-00029', 'BK-00033', 'BK-00038', 'ML-00001', 'ML-00009', 'ML-00014', 'BK-00003', 'BK-00012', 'ML-00039'] },
+  { id: 'alimentacao', rotulo: 'Alimentação', ids: ['ML-00006', 'ML-00023', 'ML-00024', 'ML-00038'] },
 ];
 const tagsDe = (id: string) => TAGS.filter(t => t.ids.includes(id)).map(t => t.id).join(' ');
 // Só mostra, no pane de cada afiliado, as tags que têm produto dele.
